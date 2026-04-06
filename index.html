@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>导演级 Prompt 母模板</title>
+  <style>
+    :root {
+      --bg: #f3ede2;
+      --paper: rgba(255, 252, 245, 0.9);
+      --ink: #1f1914;
+      --muted: #6f655d;
+      --accent: #be4f2d;
+      --accent-soft: #f0c9a6;
+      --line: rgba(31, 25, 20, 0.12);
+      --shadow: 0 20px 50px rgba(44, 28, 18, 0.12);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255, 214, 170, 0.65), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(188, 79, 45, 0.18), transparent 28%),
+        linear-gradient(180deg, #f8f1e8 0%, #efe3d3 48%, #f6efe8 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1440px, calc(100% - 32px));
+      margin: 24px auto 40px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-copy {
+      padding: 30px 30px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      inset: auto -100px -120px auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(190, 79, 45, 0.18), transparent 65%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 4vw, 56px);
+      line-height: 0.98;
+      font-family: "Baskerville", "Iowan Old Style", "Palatino Linotype", serif;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .hero-side h2,
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-side ul,
+    .notes ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(420px, 0.96fr) minmax(380px, 1.04fr);
+      gap: 18px;
+    }
+
+    .controls,
+    .outputs {
+      padding: 22px;
+    }
+
+    .sticky {
+      position: sticky;
+      top: 16px;
+    }
+
+    .group {
+      margin-bottom: 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .group:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .group-head small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #41362f;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid rgba(59, 43, 30, 0.16);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      padding: 13px 14px;
+      font: inherit;
+      resize: vertical;
+      transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+      min-height: 48px;
+    }
+
+    textarea {
+      min-height: 96px;
+      line-height: 1.6;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: rgba(190, 79, 45, 0.46);
+      box-shadow: 0 0 0 4px rgba(190, 79, 45, 0.09);
+      transform: translateY(-1px);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, opacity 180ms ease, background 180ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fffaf6;
+    }
+
+    .secondary {
+      background: rgba(190, 79, 45, 0.1);
+      color: var(--accent);
+    }
+
+    .ghost {
+      background: rgba(31, 25, 20, 0.05);
+      color: #51453c;
+    }
+
+    .output-block {
+      margin-bottom: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+    }
+
+    .output-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, rgba(255, 248, 240, 0.95), rgba(255, 250, 245, 0.78));
+      border-bottom: 1px solid var(--line);
+    }
+
+    .output-head h3 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .output-copy {
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+
+    .output-body {
+      padding: 18px 18px 20px;
+      white-space: pre-wrap;
+      color: #2f2722;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    .accent-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .accent-line::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .workspace,
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        width: min(100% - 16px, 100%);
+        margin-top: 8px;
+      }
+
+      .hero-copy,
+      .controls,
+      .outputs {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <article class="panel hero-copy">
+        <p class="eyebrow">Reusable Director Prompt System</p>
+        <h1>品牌广告导演级<br>Prompt 母模板</h1>
+        <p class="lead">
+          <strong>使用说明</strong><br>
+          1. 左侧填写或修改人物、服装、叙事、背景、动作、运镜等变量。<br>
+          2. 参考图只用于锁定人物与服装，不要在文字里写死新的衣服款式。<br>
+          3. 叙事模块决定开场意图、中段推进和结尾记忆点，让提示词更像导演脚本。<br>
+          4. 右侧会实时生成即梦可用的主提示词，可直接复制使用。<br>
+          5. 换图时优先改人物与服装模块，换背景、动作或镜头时只改对应模块。
+        </p>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel controls sticky">
+        <div class="accent-line">变量编辑区</div>
+        <div class="toolbar">
+          <button class="primary" id="reset-demo">恢复示例</button>
+        </div>
+
+        <div class="group">
+          <div class="group-head">
+            <h2 class="section-title">人物与服装</h2>
+            <small>只锁定人物和造型</small>
+          </div>
+          <div class="field-grid">
+            <label>
+              人物设定
+              <input id="subject" value="儿童模特，男孩，时尚街拍风">
+            </label>
+            <label>
+              服装参考规则
+              <input id="wardrobeRule" value="正面细节以正面参考图为准，背面细节以后背参考图为准，前后信息统一到同一个人物身上，不允许重新设计服装。">
+            </label>
+            <label class="field-full">
+              造型保真要求
+              <textarea id="appearance">人物外观、发型、墨镜、口罩、项链、斜挎包、鞋子、服装轮廓、上下装搭配关系、颜色关系、图案分布、印花位置、面料垂坠感、版型比例、配饰位置都必须严格参考提供的参考图。</textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-head">
+            <h2 class="section-title">背景与氛围</h2>
+            <small>只改场景，不改衣服</small>
+          </div>
+          <div class="field-grid">
+            <label>
+              场景背景
+              <input id="background" value="真实城市街道路口">
+            </label>
+            <label>
+              环境细节
+              <input id="environment" value="斑马线、柏油路、深色建筑立面、简洁街景">
+            </label>
+            <label>
+              光线氛围
+              <input id="lighting" value="柔和自然白天光，像阴天漫射光">
+            </label>
+            <label>
+              视频气质
+              <input id="mood" value="品牌童装街拍广告、商业动态 lookbook、精致克制">
+            </label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-head">
+            <h2 class="section-title">叙事与导演意图</h2>
+            <small>决定镜头为什么这样拍</small>
+          </div>
+          <div class="field-grid">
+            <label>
+              叙事母题
+              <input id="narrativeTheme" value="像品牌广告里的一个被捕捉到的时尚日常瞬间，人物从容经过镜头，让观众逐步认识整套穿搭。">
+            </label>
+            <label>
+              展示优先级
+              <input id="displayPriority" value="先看正面廓形和胸前信息，再看侧面垂坠与配饰关系，最后记住后背图案和整体后视轮廓。">
+            </label>
+            <label class="field-full">
+              开场意图
+              <textarea id="openingBeat">开场先让观众看清人物正面与整套造型的第一印象，像广告片中的人物出场，先建立服装的气质、比例和正面卖点。</textarea>
+            </label>
+            <label class="field-full">
+              中段推进
+              <textarea id="middleBeat">中段通过行走、轻微转体和镜头平滑侧移，逐步展示侧面廓形、裤腿垂坠、包带关系和面料动态，让观众自然接受这套衣服在真实运动中的穿着效果。</textarea>
+            </label>
+            <label class="field-full">
+              结尾记忆点
+              <textarea id="endingBeat">结尾把视觉记忆落在后背图案、后视轮廓和整套穿搭的完成度上，形成像品牌短片结尾一样干净、有辨识度、可停留的记忆画面。</textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-head">
+            <h2 class="section-title">动作与节奏</h2>
+            <small>动作服务于展示衣服</small>
+          </div>
+          <div class="field-grid">
+            <label class="field-full">
+              动作设计
+              <textarea id="action">自然向前行走，轻微转体，短暂停顿，自然回头，轻扶包带，适度小幅度摆臂。</textarea>
+            </label>
+            <label>
+              动作节奏
+              <input id="tempo" value="松弛、自信、稳定、轻商业感">
+            </label>
+            <label>
+              动作原则
+              <input id="actionRule" value="允许适度加动作，但所有动作必须轻微真实，优先服务于服装多视角展示。">
+            </label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-head">
+            <h2 class="section-title">运镜与构图</h2>
+            <small>可换背景时一起微调</small>
+          </div>
+          <div class="field-grid">
+            <label>
+              镜头起始角度
+              <input id="cameraStart" value="前侧三分之二和接近正面视角">
+            </label>
+            <label>
+              镜头结束角度
+              <input id="cameraEnd" value="背面跟拍或背面三分之二收尾">
+            </label>
+            <label class="field-full">
+              镜头过渡路线
+              <textarea id="cameraPath">从正面与前侧三分之二视角开场，平滑过渡到侧面，再过渡到后侧三分之二，最后落到背面收束画面，形成完整服装展示闭环。</textarea>
+            </label>
+            <label>
+              构图方式
+              <input id="framing" value="竖屏9:16，中景到全身构图，手持稳定跟拍，机位略低于平视">
+            </label>
+            <label>
+              运镜限制
+              <input id="cameraRule" value="不突然切镜，不突然拉近，不高速绕拍，不夸张摇晃。">
+            </label>
+          </div>
+        </div>
+
+        <div class="status" id="status">修改任意变量后，右侧会自动更新。</div>
+      </aside>
+
+      <main class="panel outputs">
+        <div class="accent-line">主提示词</div>
+
+        <div class="output-block">
+          <div class="output-head">
+            <h3>即梦主提示词</h3>
+            <button class="secondary output-copy" data-copy-target="mainPrompt">复制主提示词</button>
+          </div>
+          <div class="output-body" id="mainPrompt"></div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const defaults = {
+      subject: "儿童模特，男孩，时尚街拍风",
+      wardrobeRule: "正面细节以正面参考图为准，背面细节以后背参考图为准，前后信息统一到同一个人物身上，不允许重新设计服装。",
+      appearance: "人物外观、发型、墨镜、口罩、项链、斜挎包、鞋子、服装轮廓、上下装搭配关系、颜色关系、图案分布、印花位置、面料垂坠感、版型比例、配饰位置都必须严格参考提供的参考图。",
+      background: "真实城市街道路口",
+      environment: "斑马线、柏油路、深色建筑立面、简洁街景",
+      lighting: "柔和自然白天光，像阴天漫射光",
+      mood: "品牌童装街拍广告、商业动态 lookbook、精致克制",
+      narrativeTheme: "像品牌广告里的一个被捕捉到的时尚日常瞬间，人物从容经过镜头，让观众逐步认识整套穿搭。",
+      displayPriority: "先看正面廓形和胸前信息，再看侧面垂坠与配饰关系，最后记住后背图案和整体后视轮廓。",
+      openingBeat: "开场先让观众看清人物正面与整套造型的第一印象，像广告片中的人物出场，先建立服装的气质、比例和正面卖点。",
+      middleBeat: "中段通过行走、轻微转体和镜头平滑侧移，逐步展示侧面廓形、裤腿垂坠、包带关系和面料动态，让观众自然接受这套衣服在真实运动中的穿着效果。",
+      endingBeat: "结尾把视觉记忆落在后背图案、后视轮廓和整套穿搭的完成度上，形成像品牌短片结尾一样干净、有辨识度、可停留的记忆画面。",
+      action: "自然向前行走，轻微转体，短暂停顿，自然回头，轻扶包带，适度小幅度摆臂。",
+      tempo: "松弛、自信、稳定、轻商业感",
+      actionRule: "允许适度加动作，但所有动作必须轻微真实，优先服务于服装多视角展示。",
+      cameraStart: "前侧三分之二和接近正面视角",
+      cameraEnd: "背面跟拍或背面三分之二收尾",
+      cameraPath: "从正面与前侧三分之二视角开场，平滑过渡到侧面，再过渡到后侧三分之二，最后落到背面收束画面，形成完整服装展示闭环。",
+      framing: "竖屏9:16，中景到全身构图，手持稳定跟拍，机位略低于平视",
+      cameraRule: "不突然切镜，不突然拉近，不高速绕拍，不夸张摇晃。"
+    };
+
+    const fields = Object.keys(defaults);
+
+    function value(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function generateMainPrompt() {
+      return `严格以参考图作为唯一的人物与服装依据，融合为同一个${value("subject")}。人物仅作为服装展示与画面表演载体，最终生成结果必须优先准确呈现参考图中的人物外观、发型、配饰、服装样式、前后细节、版型轮廓、颜色关系、图案分布、印花位置、面料垂坠感、鞋子、包袋和整体造型。${value("appearance")}不允许脱离参考图重新设计人物，不允许根据文字擅自生成新的服装样式。${value("wardrobeRule")}
+
+整支视频的叙事母题是：${value("narrativeTheme")}服装展示优先级是：${value("displayPriority")}开场意图是：${value("openingBeat")}中段推进是：${value("middleBeat")}结尾记忆点是：${value("endingBeat")}画面不是单纯记录一个人走路，而是像资深品牌广告导演在有限时长里有意识地分配观众视线，让观众按照既定顺序理解这套穿搭的正面卖点、侧面关系、面料动态、配饰位置和后背记忆点。
+
+场景设定为${value("background")}。环境包含${value("environment")}。整体空间氛围为${value("mood")}。光线采用${value("lighting")}，画面真实自然，干净克制，具有品牌广告片与商业 lookbook 质感。背景只是托住人物气质和服装展示的舞台，不喧宾夺主，但要有足够真实的空间层次、空气感和街头生活纹理，帮助人物像自然存在于一个被精心选择过的品牌场景中。
+
+人物表演以${value("action")}为核心，动作节奏为${value("tempo")}。人物动作自然、真实、克制，不夸张表演，不过度摆拍，不舞蹈化，不戏剧化。表演逻辑要像导演在调度一个商业广告中的小模特：不是做动作给镜头看，而是在真实呼吸和行走中自然带出服装。动作重点表现服装真实上身效果、面料动态、轮廓变化、前后视角切换时的穿着状态，以及配饰与服装之间的真实关系。${value("actionRule")}在行走过程中要能看到重心转移、肩颈节奏、衣摆和裤腿随步伐产生的轻微延迟、包袋与身体接触时的自然摆动，这些微动作都必须真实、节制、可用于放大服装质感。
+
+镜头语言以${value("cameraStart")}开场，采用${value("framing")}，镜头稳定跟随人物。随后按照${value("cameraPath")}进行平滑过渡，逐步展示人物的正面、侧面、前侧三分之二、后侧三分之二或背面视角。最后以${value("cameraEnd")}收束画面，形成完整的服装展示闭环。镜头可以轻微前推、平滑侧移、稳定跟拍、轻微绕行，但${value("cameraRule")}镜头调度必须优先服务于服装展示、人物动作节奏和品牌广告质感。每一个机位变化都要有明确目的：开场负责建立人物与服装第一印象，中段负责拆解廓形、面料和配饰关系，结尾负责留下品牌式的视觉记忆，不做无意义炫技，不为了运动而运动。
+
+整体要求${value("framing")}。人物始终位于画面主体区域，人物清晰，服装细节清晰，背景轻微虚化，带轻微自然动态模糊。整条片子的观感要像一个有叙事意识的品牌广告片段，既让人记住人物经过镜头时的状态，也让人清楚记住服装的结构、图案位置、垂坠方式和前后视觉落点。整体风格写实、精致、克制、高级，像品牌广告导演拍摄的商业动态 lookbook。`;
+    }
+
+    function render() {
+      document.getElementById("mainPrompt").textContent = generateMainPrompt();
+      document.getElementById("status").textContent = "已更新：右侧主提示词已按当前变量重组完成。";
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("status").textContent = `${label}已复制到剪贴板。`;
+      } catch (error) {
+        document.getElementById("status").textContent = `${label}复制失败，请手动复制。`;
+      }
+    }
+
+    fields.forEach((id) => {
+      document.getElementById(id).addEventListener("input", render);
+    });
+
+    document.getElementById("reset-demo").addEventListener("click", () => {
+      fields.forEach((id) => {
+        document.getElementById(id).value = defaults[id];
+      });
+      render();
+      document.getElementById("status").textContent = "已恢复到当前服装公司示例配置。";
+    });
+
+    document.querySelectorAll("[data-copy-target]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = document.getElementById(button.dataset.copyTarget);
+        const title = button.parentElement.querySelector("h3").textContent;
+        copyText(target.textContent, title);
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

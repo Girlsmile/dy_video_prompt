@@ -1,0 +1,8 @@
+.DS_Store
+.clang-cache/
+.swift-cache/
+avf_frames/
+extracted_frames/
+*.mp4
+*.jpg
+extract_video_frames.swift
